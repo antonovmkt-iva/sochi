@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Гид Сочи — подбор отдыха</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+            background: #f5f9ff;
+            color: #1e293b;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 16px 12px 24px;
+        }
+        .app {
+            max-width: 420px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            margin-bottom: 20px;
+        }
+        h1 {
+            font-size: 26px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #0b3b2c;
+        }
+        .step-indicator {
+            font-size: 14px;
+            color: #5e6f8c;
+            margin-top: 4px;
+            font-weight: 500;
+        }
+        .progress-bar {
+            height: 4px;
+            background: #dbe5f0;
+            border-radius: 4px;
+            margin: 12px 0 8px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: #2e7d32;
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        .card {
+            background: rgba(255,255,255,0.9);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 24px 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 12px 28px -8px rgba(0,32,20,0.08);
+            border: 1px solid rgba(255,255,255,0.7);
+        }
+        .question {
+            font-size: 20px;
+            font-weight: 650;
+            margin-bottom: 18px;
+            line-height: 1.3;
+            color: #0f1e2c;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .option-btn {
+            background: white;
+            border: 1.5px solid #dde7f0;
+            border-radius: 60px;
+            padding: 16px 18px;
+            font-size: 16px;
+            font-weight: 500;
+            color: #1e293b;
+            text-align: left;
+            transition: all 0.15s;
+            cursor: pointer;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .option-btn.selected {
+            background: #2e7d32;
+            border-color: #2e7d32;
+            color: white;
+            box-shadow: 0 6px 12px -4px rgba(46,125,50,0.25);
+        }
+        .chip-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        .chip {
+            background: white;
+            border: 1.5px solid #dde7f0;
+            border-radius: 40px;
+            padding: 10px 16px;
+            font-size: 14px;
+            font-weight: 500;
+            color: #1e293b;
+            cursor: pointer;
+            transition: all 0.1s;
+            flex: 0 0 auto;
+        }
+        .chip.selected {
+            background: #2e7d32;
+            border-color: #2e7d32;
+            color: white;
+        }
+        .exclude-section {
+            margin-bottom: 16px;
+        }
+        .exclude-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 16px;
+        }
+        .action-buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 10px;
+        }
+        .btn {
+            background: white;
+            border: 1.5px solid #d0dde9;
+            border-radius: 60px;
+            padding: 14px 24px;
+            font-weight: 600;
+            font-size: 16px;
+            color: #1e293b;
+            cursor: pointer;
+            transition: 0.15s;
+            text-align: center;
+            flex: 1;
+            margin: 0 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        .btn-primary {
+            background: #2e7d32;
+            border-color: #2e7d32;
+            color: white;
+            box-shadow: 0 8px 18px -6px rgba(46,125,50,0.3);
+        }
+        .btn:active {
+            transform: scale(0.97);
+        }
+        .hotel-card {
+            background: white;
+            border-radius: 24px;
+            padding: 20px;
+            margin-top: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.04);
+            border: 1px solid #eef3f8;
+        }
+        .hotel-name {
+            font-size: 22px;
+            font-weight: 700;
+        }
+        .hotel-meta {
+            display: flex;
+            gap: 8px;
+            margin: 6px 0 10px;
+        }
+        .badge {
+            background: #ecfdf3;
+            color: #067647;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        .price {
+            font-size: 26px;
+            font-weight: 700;
+            margin: 8px 0 4px;
+        }
+        .split-info {
+            background: #fef3c7;
+            border-radius: 20px;
+            padding: 8px 14px;
+            font-size: 14px;
+            margin: 12px 0;
+        }
+        .book-btn {
+            display: block;
+            width: 100%;
+            background: #2e7d32;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 16px;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 16px 0 8px;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+        .hidden {
+            display: none !important;
+        }
+        .footer {
+            margin-top: auto;
+            text-align: center;
+            color: #7c8ba0;
+            font-size: 13px;
+            padding: 16px 0 8px;
+        }
+    </style>
+</head>
+<body>
+<div class="app">
+    <div class="header">
+        <h1>?? Сочи.Гид</h1>
+        <div class="step-indicator" id="stepText">Шаг 1 из 6</div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill" style="width: 16%"></div>
+        </div>
+    </div>
+
+    <!-- Контейнер для карточек шагов -->
+    <div id="stepContainer"></div>
+
+    <!-- Кнопки навигации -->
+    <div class="action-buttons" id="navButtons">
+        <button class="btn" id="backBtn" style="visibility: hidden;">< Назад</button>
+        <button class="btn btn-primary" id="nextBtn">Далее</button>
+    </div>
+
+    <div class="footer">
+        Ваш персональный гид · Все цены с кэшбэком
+    </div>
+</div>
+
+<script>
+    (function(){
+        // ---------- СОСТОЯНИЕ ----------
+        const state = {
+            // Шаг 0: опыт
+            visitedBefore: null,       // true / false
+            // Шаг 1: тип компании
+            familyType: null,          // 'baby','kid5-12','teen','couple'
+            // Шаг 2: бюджет (число)
+            budget: null,              // 100000,150000,200000,250000
+            // Шаг 3: стиль отдыха
+            style: null,              // 'no-mountains','active','balance'
+            // Шаг 4: исключения (массив id мест)
+            exclude: []
+        };
+
+        let currentStep = 0;          // 0..5 (5 - результат)
+        const totalSteps = 5;          // шагов опроса, 6-й - результат
+
+        // ---------- DOM элементы ----------
+        const stepContainer = document.getElementById('stepContainer');
+        const backBtn = document.getElementById('backBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const stepText = document.getElementById('stepText');
+        const progressFill = document.getElementById('progressFill');
+
+        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
+        function updateProgress() {
+            const percent = ((currentStep) / totalSteps) * 100;
+            progressFill.style.width = Math.min(percent, 100) + '%';
+            if (currentStep < totalSteps) {
+                stepText.textContent = `Шаг ${currentStep+1} из ${totalSteps}`;
+            } else {
+                stepText.textContent = `? Ваш план готов`;
+            }
+        }
+
+        function renderStep(step) {
+            stepContainer.innerHTML = '';
+            let html = '';
+
+            if (step === 0) {
+                // Вопрос: Вы уже отдыхали в Сочи?
+                html = `
+                    <div class="card">
+                        <div class="question">?? Вы уже отдыхали в Сочи?</div>
+                        <div class="options">
+                            <div class="option-btn" data-value="yes">? Да, был(а) ранее</div>
+                            <div class="option-btn" data-value="no">?? Нет, впервые</div>
+                        </div>
+                    </div>
+                `;
+            } else if (step === 1) {
+                // Тип компании
+                html = `
+                    <div class="card">
+                        <div class="question">?? Кто едет отдыхать?</div>
+                        <div class="options">
+                            <div class="option-btn" data-value="baby">?? Пара с ребёнком до 5 лет</div>
+                            <div class="option-btn" data-value="kid5-12">?? Пара с ребёнком 5–12 лет</div>
+                            <div class="option-btn" data-value="teen">?? Пара с ребёнком 12–18 лет</div>
+                            <div class="option-btn" data-value="couple">?? Пара (без детей)</div>
+                        </div>
+                    </div>
+                `;
+            } else if (step === 2) {
+                // Бюджет
+                html = `
+                    <div class="card">
+                        <div class="question">?? Ваш бюджет (без билетов)</div>
+                        <div class="options">
+                            <div class="option-btn" data-value="100000">до 100 000 ?</div>
+                            <div class="option-btn" data-value="150000">до 150 000 ?</div>
+                            <div class="option-btn" data-value="200000">до 200 000 ?</div>
+                            <div class="option-btn" data-value="250000">более 250 000 ?</div>
+                        </div>
+                    </div>
+                `;
+            } else if (step === 3) {
+                // Стиль отдыха
+                html = `
+                    <div class="card">
+                        <div class="question">??? Какой отдых предпочитаете?</div>
+                        <div class="options">
+                            <div class="option-btn" data-value="no-mountains">??? Горы не для Вас</div>
+                            <div class="option-btn" data-value="active">?? Много гулять, всё и сразу</div>
+                            <div class="option-btn" data-value="balance">?? Море + пара поездок в горы</div>
+                        </div>
+                    </div>
+                `;
+            } else if (step === 4) {
+                // Исключения (мультивыбор)
+                html = `
+                    <div class="card">
+                        <div class="question">?? Что исключить из плана?</div>
+                        <div class="exclude-section">
+                            <div class="exclude-title">??? Горы и парки</div>
+                            <div class="chip-group" id="exclude-mountains">
+                                <span class="chip" data-place="roza">Роза Хутор</span>
+                                <span class="chip" data-place="dendrariy">Дендрарий</span>
+                                <span class="chip" data-place="akhun">Гора Ахун</span>
+                                <span class="chip" data-place="skypark">Скайпарк</span>
+                            </div>
+                        </div>
+                        <div class="exclude-section">
+                            <div class="exclude-title">?? Пляжи и развлечения</div>
+                            <div class="chip-group" id="exclude-coast">
+                                <span class="chip" data-place="sochipark">Сочи Парк</span>
+                                <span class="chip" data-place="olimp">Олимпийский парк</span>
+                                <span class="chip" data-place="morskoy">Морвокзал</span>
+                            </div>
+                        </div>
+                        <p style="font-size:14px; color:#5e6f8c; margin-top:16px;">Нажмите на вариант, чтобы исключить (можно несколько)</p>
+                    </div>
+                `;
+            } else if (step === 5) {
+                // Финальный результат (рендерится отдельно)
+                renderResult();
+                return;
+            }
+
+            stepContainer.innerHTML = html;
+
+            // Восстановление выбранных значений
+            if (step === 0 && state.visitedBefore !== null) {
+                const val = state.visitedBefore ? 'yes' : 'no';
+                document.querySelector(`.option-btn[data-value="${val}"]`)?.classList.add('selected');
+            }
+            if (step === 1 && state.familyType) {
+                document.querySelector(`.option-btn[data-value="${state.familyType}"]`)?.classList.add('selected');
+            }
+            if (step === 2 && state.budget) {
+                document.querySelector(`.option-btn[data-value="${state.budget}"]`)?.classList.add('selected');
+            }
+            if (step === 3 && state.style) {
+                document.querySelector(`.option-btn[data-value="${state.style}"]`)?.classList.add('selected');
+            }
+            if (step === 4) {
+                // Подсветка исключённых чипсов
+                state.exclude.forEach(place => {
+                    const chip = document.querySelector(`.chip[data-place="${place}"]`);
+                    if (chip) chip.classList.add('selected');
+                });
+            }
+
+            attachStepListeners(step);
+            updateProgress();
+            updateNavButtons();
+        }
+
+        function attachStepListeners(step) {
+            if (step < 4) {
+                // Одиночный выбор
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.addEventListener('click', function(e) {
+                        const parent = this.parentNode;
+                        parent.querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+                        this.classList.add('selected');
+                        const value = this.dataset.value;
+
+                        if (step === 0) state.visitedBefore = (value === 'yes');
+                        else if (step === 1) state.familyType = value;
+                        else if (step === 2) state.budget = parseInt(value);
+                        else if (step === 3) state.style = value;
+                    });
+                });
+            } else if (step === 4) {
+                // Мультивыбор чипсов
+                document.querySelectorAll('.chip').forEach(chip => {
+                    chip.addEventListener('click', function() {
+                        const place = this.dataset.place;
+                        if (state.exclude.includes(place)) {
+                            state.exclude = state.exclude.filter(p => p !== place);
+                            this.classList.remove('selected');
+                        } else {
+                            state.exclude.push(place);
+                            this.classList.add('selected');
+                        }
+                    });
+                });
+            }
+        }
+
+        function updateNavButtons() {
+            if (currentStep === 0) {
+                backBtn.style.visibility = 'hidden';
+            } else {
+                backBtn.style.visibility = 'visible';
+            }
+
+            if (currentStep === totalSteps) {
+                // Финальный экран
+                nextBtn.textContent = '?? Начать заново';
+            } else {
+                nextBtn.textContent = currentStep === totalSteps-1 ? '?? Показать результат' : 'Далее >';
+            }
+        }
+
+        function validateStep(step) {
+            if (step === 0) return state.visitedBefore !== null;
+            if (step === 1) return state.familyType !== null;
+            if (step === 2) return state.budget !== null;
+            if (step === 3) return state.style !== null;
+            // Шаг 4 не требует обязательного выбора (можно ничего не исключать)
+            return true;
+        }
+
+        function nextStep() {
+            if (currentStep < totalSteps) {
+                if (!validateStep(currentStep)) {
+                    alert('Пожалуйста, выберите один из вариантов');
+                    return;
+                }
+                currentStep++;
+                renderStep(currentStep);
+            } else {
+                // Перезапуск
+                resetState();
+                currentStep = 0;
+                renderStep(0);
+            }
+        }
+
+        function prevStep() {
+            if (currentStep > 0) {
+                currentStep--;
+                renderStep(currentStep);
+            }
+        }
+
+        function resetState() {
+            state.visitedBefore = null;
+            state.familyType = null;
+            state.budget = null;
+            state.style = null;
+            state.exclude = [];
+        }
+
+        // ---------- ГЕНЕРАЦИЯ РЕКОМЕНДАЦИИ ----------
+        function generateRecommendation() {
+            // Заглушка логики, позже можно расширить
+            let hotel = {
+                name: 'Гранд Отель Жемчужина',
+                desc: 'Центр Сочи, свой пляж, спа',
+                price: '7 800',
+                split: '1 950',
+                link: 'https://hotel-link-sochi.ru/'
+            };
+
+            // Простейшая адаптация под бюджет и стиль
+            if (state.budget >= 200000) {
+                hotel.name = 'Swissotel Resort Сочи Камелия';
+                hotel.desc = 'Премиум 5*, собственный парк, вид на море';
+                hotel.price = '15 200';
+                hotel.split = '3 800';
+            } else if (state.budget <= 100000) {
+                hotel.name = 'Отель Прометей Club';
+                hotel.desc = 'Уютный, рядом с морем и парком';
+                hotel.price = '4 500';
+                hotel.split = '1 125';
+            }
+
+            if (state.style === 'active') {
+                hotel.name = 'Горный воздух 4* (Красная Поляна)';
+                hotel.desc = 'Трекинг, свежий воздух, рядом канатки';
+            } else if (state.style === 'no-mountains') {
+                hotel.name = 'Имеретинский 4* (Адлер)';
+                hotel.desc = 'Равнинная местность, набережная, Олимпийский парк';
+            }
+
+            // Если исключена Роза Хутор и активный стиль — замена
+            if (state.exclude.includes('roza') && state.style === 'active') {
+                hotel.name = 'Бутик-отель Эко Вилладж';
+                hotel.desc = 'Тихий отдых в горах, альтернатива Розе';
+            }
+
+            return hotel;
+        }
+
+        function renderResult() {
+            const hotel = generateRecommendation();
+            const excludedList = state.exclude.length ? state.exclude.join(', ') : 'нет исключений';
+            
+            const html = `
+                <div class="card">
+                    <div class="question">?? Ваш персональный план</div>
+                    <div style="background:#f8fbfe; border-radius:20px; padding:12px; margin-bottom:16px;">
+                        <div style="display:flex; gap:16px; font-size:15px;">
+                            <div><span style="color:#64748b;">Состав:</span> ${getFamilyTypeText(state.familyType)}</div>
+                            <div><span style="color:#64748b;">Бюджет:</span> ${formatBudget(state.budget)}</div>
+                        </div>
+                        <div style="margin-top:6px;"><span style="color:#64748b;">Стиль:</span> ${getStyleText(state.style)}</div>
+                        <div style="margin-top:4px;"><span style="color:#64748b;">Исключено:</span> ${excludedList}</div>
+                    </div>
+                    <div class="hotel-card">
+                        <div class="hotel-name">?? ${hotel.name}</div>
+                        <div class="hotel-meta">
+                            <span class="badge">? 4.8 / 5</span>
+                            <span class="badge">?? Лучшая цена</span>
+                        </div>
+                        <div>${hotel.desc}</div>
+                        <div class="price">${hotel.price} ? <span style="font-size:16px; font-weight:400;">/ ночь</span></div>
+                        <div class="split-info">
+                            ?? Оплата частями: от ${hotel.split} ?/мес (Яндекс Сплит)
+                        </div>
+                        <a href="${hotel.link}?utm_source=chatbot&promo=SOCHI10" target="_blank" class="book-btn">?? Забронировать со скидкой 10%</a>
+                        <p style="font-size:13px; text-align:center; margin-top:8px;">По кнопке откроется сайт отеля с промокодом CHATBOT10</p>
+                    </div>
+                    <p style="margin-top:16px; background:#e9f2fa; border-radius:20px; padding:12px;">
+                        ?? <strong>План на 5 дней:</strong> ${generateItinerarySnippet()}
+                    </p>
+                </div>
+            `;
+            stepContainer.innerHTML = html;
+            updateProgress();
+            updateNavButtons();
+        }
+
+        function getFamilyTypeText(type) {
+            const map = {
+                'baby': 'с малышом до 5',
+                'kid5-12': 'ребёнок 5-12',
+                'teen': 'подросток 12-18',
+                'couple': 'пара'
+            };
+            return map[type] || type;
+        }
+
+        function formatBudget(b) {
+            if (b >= 250000) return '250 000+ ?';
+            return b.toLocaleString() + ' ?';
+        }
+
+        function getStyleText(style) {
+            const map = {
+                'no-mountains': 'без гор',
+                'active': 'активный трекинг',
+                'balance': 'море + горы'
+            };
+            return map[style] || style;
+        }
+
+        function generateItinerarySnippet() {
+            if (state.style === 'active') return 'Треккинг Агурские водопады, Ахун, Каньон Псахо, Красная Поляна.';
+            if (state.style === 'no-mountains') return 'Дендрарий, Олимпийский парк, пляжи Имеретинки, Морвокзал.';
+            return '1 день горы, 2 дня море, 1 день Сочи Парк/Роза Хутор, 1 день свободный.';
+        }
+
+        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
+        function init() {
+            renderStep(0);
+            backBtn.addEventListener('click', prevStep);
+            nextBtn.addEventListener('click', nextStep);
+
+            // Telegram WebApp integration
+            if (window.Telegram && window.Telegram.WebApp) {
+                const tg = window.Telegram.WebApp;
+                tg.ready();
+                tg.expand();
+                // Можно отправить результат
+            }
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
