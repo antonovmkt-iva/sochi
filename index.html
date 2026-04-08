@@ -162,7 +162,7 @@
         .btn:active {
             transform: scale(0.97);
         }
-        .hotel-card {
+        .result-card {
             background: white;
             border-radius: 24px;
             padding: 20px;
@@ -170,36 +170,34 @@
             box-shadow: 0 6px 18px rgba(0,0,0,0.04);
             border: 1px solid #eef3f8;
         }
-        .hotel-name {
-            font-size: 22px;
-            font-weight: 700;
+        .day-list {
+            list-style: none;
+            margin-top: 16px;
         }
-        .hotel-meta {
+        .day-list li {
+            padding: 12px 0;
+            border-bottom: 1px solid #edf2f7;
+            font-size: 16px;
             display: flex;
-            gap: 8px;
-            margin: 6px 0 10px;
+            align-items: center;
+            gap: 10px;
         }
-        .badge {
-            background: #ecfdf3;
-            color: #067647;
-            padding: 4px 10px;
-            border-radius: 30px;
-            font-size: 13px;
-            font-weight: 500;
+        .day-list li:last-child {
+            border-bottom: none;
         }
-        .price {
-            font-size: 26px;
+        .day-num {
+            background: #e6f7e6;
+            color: #2e7d32;
             font-weight: 700;
-            margin: 8px 0 4px;
-        }
-        .split-info {
-            background: #fef3c7;
-            border-radius: 20px;
-            padding: 8px 14px;
+            width: 28px;
+            height: 28px;
+            border-radius: 28px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             font-size: 14px;
-            margin: 12px 0;
         }
-        .book-btn {
+        .share-btn {
             display: block;
             width: 100%;
             background: #2e7d32;
@@ -224,12 +222,35 @@
             font-size: 13px;
             padding: 16px 0 8px;
         }
+        .feature-img {
+            width: 100%;
+            border-radius: 20px;
+            margin: 10px 0 16px;
+            object-fit: cover;
+            max-height: 180px;
+        }
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 20px;
+            margin: 12px 0 8px;
+        }
+        .video-container iframe {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: 0;
+        }
     </style>
 </head>
 <body>
 <div class="app">
     <div class="header">
-        <h1>?? Сочи.Гид</h1>
+        <h1>🌴 Сочи.Гид</h1>
         <div class="step-indicator" id="stepText">Шаг 1 из 6</div>
         <div class="progress-bar">
             <div class="progress-fill" id="progressFill" style="width: 16%"></div>
@@ -241,7 +262,7 @@
 
     <!-- Кнопки навигации -->
     <div class="action-buttons" id="navButtons">
-        <button class="btn" id="backBtn" style="visibility: hidden;">< Назад</button>
+        <button class="btn" id="backBtn" style="visibility: hidden;">← Назад</button>
         <button class="btn btn-primary" id="nextBtn">Далее</button>
     </div>
 
@@ -254,20 +275,15 @@
     (function(){
         // ---------- СОСТОЯНИЕ ----------
         const state = {
-            // Шаг 0: опыт
-            visitedBefore: null,       // true / false
-            // Шаг 1: тип компании
-            familyType: null,          // 'baby','kid5-12','teen','couple'
-            // Шаг 2: бюджет (число)
-            budget: null,              // 100000,150000,200000,250000
-            // Шаг 3: стиль отдыха
-            style: null,              // 'no-mountains','active','balance'
-            // Шаг 4: исключения (массив id мест)
+            visitedBefore: null,
+            familyType: null,
+            budget: null,
+            style: null,
             exclude: []
         };
 
-        let currentStep = 0;          // 0..5 (5 - результат)
-        const totalSteps = 5;          // шагов опроса, 6-й - результат
+        let currentStep = 0;
+        const totalSteps = 5;
 
         // ---------- DOM элементы ----------
         const stepContainer = document.getElementById('stepContainer');
@@ -276,14 +292,13 @@
         const stepText = document.getElementById('stepText');
         const progressFill = document.getElementById('progressFill');
 
-        // ---------- ВСПОМОГАТЕЛЬНЫЕ ФУНКЦИИ ----------
         function updateProgress() {
             const percent = ((currentStep) / totalSteps) * 100;
             progressFill.style.width = Math.min(percent, 100) + '%';
             if (currentStep < totalSteps) {
                 stepText.textContent = `Шаг ${currentStep+1} из ${totalSteps}`;
             } else {
-                stepText.textContent = `? Ваш план готов`;
+                stepText.textContent = `✨ Ваш план готов`;
             }
         }
 
@@ -292,61 +307,69 @@
             let html = '';
 
             if (step === 0) {
-                // Вопрос: Вы уже отдыхали в Сочи?
+                // Шаг 0: Видео + вопрос про опыт
                 html = `
                     <div class="card">
-                        <div class="question">?? Вы уже отдыхали в Сочи?</div>
-                        <div class="options">
-                            <div class="option-btn" data-value="yes">? Да, был(а) ранее</div>
-                            <div class="option-btn" data-value="no">?? Нет, впервые</div>
+                        <div class="question">🌊 Вы уже отдыхали в Сочи?</div>
+                        <div class="video-container">
+                            <iframe src="https://vkvideo.ru/video_ext.php?oid=-227565021&id=456239329&hash=ваш_хэш_если_нужен" 
+                                    allow="encrypted-media; fullscreen; picture-in-picture" 
+                                    frameborder="0" 
+                                    allowfullscreen>
+                            </iframe>
+                        </div>
+                        <div class="options" style="margin-top: 16px;">
+                            <div class="option-btn" data-value="yes">✅ Да, был(а) ранее</div>
+                            <div class="option-btn" data-value="no">🆕 Нет, впервые</div>
                         </div>
                     </div>
                 `;
             } else if (step === 1) {
-                // Тип компании
+                // Шаг 1: Тип компании + картинка
                 html = `
                     <div class="card">
-                        <div class="question">?? Кто едет отдыхать?</div>
+                        <div class="question">👥 Кто едет отдыхать?</div>
+                        <img class="feature-img" src="https://n1s1.hsmedia.ru/f2/45/dc/f245dc43fc1d1f9b584e045781576a04/1196x630_0xac120004_9945518081685013056.jpeg" alt="Семья на отдыхе">
                         <div class="options">
-                            <div class="option-btn" data-value="baby">?? Пара с ребёнком до 5 лет</div>
-                            <div class="option-btn" data-value="kid5-12">?? Пара с ребёнком 5–12 лет</div>
-                            <div class="option-btn" data-value="teen">?? Пара с ребёнком 12–18 лет</div>
-                            <div class="option-btn" data-value="couple">?? Пара (без детей)</div>
+                            <div class="option-btn" data-value="baby">👶 Пара с ребёнком до 5 лет</div>
+                            <div class="option-btn" data-value="kid5-12">🧒 Пара с ребёнком 5–12 лет</div>
+                            <div class="option-btn" data-value="teen">🧑 Пара с ребёнком 12–18 лет</div>
+                            <div class="option-btn" data-value="couple">💑 Пара (без детей)</div>
                         </div>
                     </div>
                 `;
             } else if (step === 2) {
-                // Бюджет
+                // Шаг 2: Бюджет
                 html = `
                     <div class="card">
-                        <div class="question">?? Ваш бюджет (без билетов)</div>
+                        <div class="question">💰 Ваш бюджет (без билетов)</div>
                         <div class="options">
-                            <div class="option-btn" data-value="100000">до 100 000 ?</div>
-                            <div class="option-btn" data-value="150000">до 150 000 ?</div>
-                            <div class="option-btn" data-value="200000">до 200 000 ?</div>
-                            <div class="option-btn" data-value="250000">более 250 000 ?</div>
+                            <div class="option-btn" data-value="100000">до 100 000 ₽</div>
+                            <div class="option-btn" data-value="150000">до 150 000 ₽</div>
+                            <div class="option-btn" data-value="200000">до 200 000 ₽</div>
+                            <div class="option-btn" data-value="250000">более 250 000 ₽</div>
                         </div>
                     </div>
                 `;
             } else if (step === 3) {
-                // Стиль отдыха
+                // Шаг 3: Стиль отдыха
                 html = `
                     <div class="card">
-                        <div class="question">??? Какой отдых предпочитаете?</div>
+                        <div class="question">🏖️ Какой отдых предпочитаете?</div>
                         <div class="options">
-                            <div class="option-btn" data-value="no-mountains">??? Горы не для Вас</div>
-                            <div class="option-btn" data-value="active">?? Много гулять, всё и сразу</div>
-                            <div class="option-btn" data-value="balance">?? Море + пара поездок в горы</div>
+                            <div class="option-btn" data-value="no-mountains">🏔️ Горы не для Вас</div>
+                            <div class="option-btn" data-value="active">🥾 Много гулять, всё и сразу</div>
+                            <div class="option-btn" data-value="balance">🌊 Море + пара поездок в горы</div>
                         </div>
                     </div>
                 `;
             } else if (step === 4) {
-                // Исключения (мультивыбор)
+                // Шаг 4: Исключения (мультивыбор)
                 html = `
                     <div class="card">
-                        <div class="question">?? Что исключить из плана?</div>
+                        <div class="question">🚫 Что исключить из плана?</div>
                         <div class="exclude-section">
-                            <div class="exclude-title">??? Горы и парки</div>
+                            <div class="exclude-title">🏔️ Горы и парки</div>
                             <div class="chip-group" id="exclude-mountains">
                                 <span class="chip" data-place="roza">Роза Хутор</span>
                                 <span class="chip" data-place="dendrariy">Дендрарий</span>
@@ -355,7 +378,7 @@
                             </div>
                         </div>
                         <div class="exclude-section">
-                            <div class="exclude-title">?? Пляжи и развлечения</div>
+                            <div class="exclude-title">🌊 Пляжи и развлечения</div>
                             <div class="chip-group" id="exclude-coast">
                                 <span class="chip" data-place="sochipark">Сочи Парк</span>
                                 <span class="chip" data-place="olimp">Олимпийский парк</span>
@@ -366,7 +389,6 @@
                     </div>
                 `;
             } else if (step === 5) {
-                // Финальный результат (рендерится отдельно)
                 renderResult();
                 return;
             }
@@ -388,7 +410,6 @@
                 document.querySelector(`.option-btn[data-value="${state.style}"]`)?.classList.add('selected');
             }
             if (step === 4) {
-                // Подсветка исключённых чипсов
                 state.exclude.forEach(place => {
                     const chip = document.querySelector(`.chip[data-place="${place}"]`);
                     if (chip) chip.classList.add('selected');
@@ -402,7 +423,6 @@
 
         function attachStepListeners(step) {
             if (step < 4) {
-                // Одиночный выбор
                 document.querySelectorAll('.option-btn').forEach(btn => {
                     btn.addEventListener('click', function(e) {
                         const parent = this.parentNode;
@@ -417,7 +437,6 @@
                     });
                 });
             } else if (step === 4) {
-                // Мультивыбор чипсов
                 document.querySelectorAll('.chip').forEach(chip => {
                     chip.addEventListener('click', function() {
                         const place = this.dataset.place;
@@ -441,10 +460,9 @@
             }
 
             if (currentStep === totalSteps) {
-                // Финальный экран
-                nextBtn.textContent = '?? Начать заново';
+                nextBtn.textContent = '🔄 Начать заново';
             } else {
-                nextBtn.textContent = currentStep === totalSteps-1 ? '?? Показать результат' : 'Далее >';
+                nextBtn.textContent = currentStep === totalSteps-1 ? '🎯 Показать план' : 'Далее →';
             }
         }
 
@@ -453,7 +471,6 @@
             if (step === 1) return state.familyType !== null;
             if (step === 2) return state.budget !== null;
             if (step === 3) return state.style !== null;
-            // Шаг 4 не требует обязательного выбора (можно ничего не исключать)
             return true;
         }
 
@@ -466,7 +483,6 @@
                 currentStep++;
                 renderStep(currentStep);
             } else {
-                // Перезапуск
                 resetState();
                 currentStep = 0;
                 renderStep(0);
@@ -488,82 +504,64 @@
             state.exclude = [];
         }
 
-        // ---------- ГЕНЕРАЦИЯ РЕКОМЕНДАЦИИ ----------
-        function generateRecommendation() {
-            // Заглушка логики, позже можно расширить
-            let hotel = {
-                name: 'Гранд Отель Жемчужина',
-                desc: 'Центр Сочи, свой пляж, спа',
-                price: '7 800',
-                split: '1 950',
-                link: 'https://hotel-link-sochi.ru/'
-            };
-
-            // Простейшая адаптация под бюджет и стиль
-            if (state.budget >= 200000) {
-                hotel.name = 'Swissotel Resort Сочи Камелия';
-                hotel.desc = 'Премиум 5*, собственный парк, вид на море';
-                hotel.price = '15 200';
-                hotel.split = '3 800';
-            } else if (state.budget <= 100000) {
-                hotel.name = 'Отель Прометей Club';
-                hotel.desc = 'Уютный, рядом с морем и парком';
-                hotel.price = '4 500';
-                hotel.split = '1 125';
-            }
-
-            if (state.style === 'active') {
-                hotel.name = 'Горный воздух 4* (Красная Поляна)';
-                hotel.desc = 'Трекинг, свежий воздух, рядом канатки';
-            } else if (state.style === 'no-mountains') {
-                hotel.name = 'Имеретинский 4* (Адлер)';
-                hotel.desc = 'Равнинная местность, набережная, Олимпийский парк';
-            }
-
-            // Если исключена Роза Хутор и активный стиль — замена
-            if (state.exclude.includes('roza') && state.style === 'active') {
-                hotel.name = 'Бутик-отель Эко Вилладж';
-                hotel.desc = 'Тихий отдых в горах, альтернатива Розе';
-            }
-
-            return hotel;
-        }
-
         function renderResult() {
-            const hotel = generateRecommendation();
             const excludedList = state.exclude.length ? state.exclude.join(', ') : 'нет исключений';
             
+            // Календарь по дням (как в задании)
+            const itinerary = [
+                { day: 1, text: 'Купаемся в море, едим в «Мидийном месте»' },
+                { day: 2, text: 'Едем на Роза Хутор' },
+                { day: 3, text: 'Бухаем как не в себя 🍷' },
+                { day: 4, text: 'Отходим и купаемся' },
+                { day: 5, text: 'Едем на Ривьеру' }
+            ];
+
             const html = `
                 <div class="card">
-                    <div class="question">?? Ваш персональный план</div>
+                    <div class="question">🎉 Ваш персональный план на 5 дней</div>
                     <div style="background:#f8fbfe; border-radius:20px; padding:12px; margin-bottom:16px;">
-                        <div style="display:flex; gap:16px; font-size:15px;">
+                        <div style="display:flex; gap:16px; font-size:15px; flex-wrap: wrap;">
                             <div><span style="color:#64748b;">Состав:</span> ${getFamilyTypeText(state.familyType)}</div>
                             <div><span style="color:#64748b;">Бюджет:</span> ${formatBudget(state.budget)}</div>
                         </div>
                         <div style="margin-top:6px;"><span style="color:#64748b;">Стиль:</span> ${getStyleText(state.style)}</div>
                         <div style="margin-top:4px;"><span style="color:#64748b;">Исключено:</span> ${excludedList}</div>
                     </div>
-                    <div class="hotel-card">
-                        <div class="hotel-name">?? ${hotel.name}</div>
-                        <div class="hotel-meta">
-                            <span class="badge">? 4.8 / 5</span>
-                            <span class="badge">?? Лучшая цена</span>
+                    <div class="result-card">
+                        <div style="font-weight: 600; font-size: 18px; margin-bottom: 8px;">📅 Чеклист по дням</div>
+                        <ul class="day-list">
+                            ${itinerary.map(item => `
+                                <li>
+                                    <span class="day-num">${item.day}</span>
+                                    <span>${item.text}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                        <div style="margin-top: 20px; background: #e9f2fa; border-radius: 16px; padding: 14px;">
+                            <p style="font-weight:500; margin-bottom:4px;">💡 Совет бывалых</p>
+                            <p style="font-size:14px;">В «Мидийном месте» бронируйте столик заранее. На Роза Хутор лучше ехать в будний день, чтобы избежать очередей.</p>
                         </div>
-                        <div>${hotel.desc}</div>
-                        <div class="price">${hotel.price} ? <span style="font-size:16px; font-weight:400;">/ ночь</span></div>
-                        <div class="split-info">
-                            ?? Оплата частями: от ${hotel.split} ?/мес (Яндекс Сплит)
-                        </div>
-                        <a href="${hotel.link}?utm_source=chatbot&promo=SOCHI10" target="_blank" class="book-btn">?? Забронировать со скидкой 10%</a>
-                        <p style="font-size:13px; text-align:center; margin-top:8px;">По кнопке откроется сайт отеля с промокодом CHATBOT10</p>
+                        <button class="share-btn" id="shareBtn">📤 Поделиться планом</button>
+                        <p style="font-size:13px; text-align:center; margin-top:8px;">Нажмите, чтобы отправить план себе или другу</p>
                     </div>
-                    <p style="margin-top:16px; background:#e9f2fa; border-radius:20px; padding:12px;">
-                        ?? <strong>План на 5 дней:</strong> ${generateItinerarySnippet()}
-                    </p>
                 </div>
             `;
             stepContainer.innerHTML = html;
+
+            // Кнопка "Поделиться"
+            document.getElementById('shareBtn')?.addEventListener('click', function() {
+                const text = `Мой план на 5 дней в Сочи:\n1. Море + Мидийное место\n2. Роза Хутор\n3. Отрыв 😎\n4. Релакс на пляже\n5. Ривьера`;
+                if (navigator.share) {
+                    navigator.share({
+                        title: 'Мой план отдыха в Сочи',
+                        text: text,
+                        url: window.location.href
+                    }).catch(() => {});
+                } else {
+                    alert('Скопируйте план: ' + text);
+                }
+            });
+
             updateProgress();
             updateNavButtons();
         }
@@ -579,8 +577,8 @@
         }
 
         function formatBudget(b) {
-            if (b >= 250000) return '250 000+ ?';
-            return b.toLocaleString() + ' ?';
+            if (b >= 250000) return '250 000+ ₽';
+            return b.toLocaleString() + ' ₽';
         }
 
         function getStyleText(style) {
@@ -592,24 +590,15 @@
             return map[style] || style;
         }
 
-        function generateItinerarySnippet() {
-            if (state.style === 'active') return 'Треккинг Агурские водопады, Ахун, Каньон Псахо, Красная Поляна.';
-            if (state.style === 'no-mountains') return 'Дендрарий, Олимпийский парк, пляжи Имеретинки, Морвокзал.';
-            return '1 день горы, 2 дня море, 1 день Сочи Парк/Роза Хутор, 1 день свободный.';
-        }
-
-        // ---------- ИНИЦИАЛИЗАЦИЯ ----------
         function init() {
             renderStep(0);
             backBtn.addEventListener('click', prevStep);
             nextBtn.addEventListener('click', nextStep);
 
-            // Telegram WebApp integration
             if (window.Telegram && window.Telegram.WebApp) {
                 const tg = window.Telegram.WebApp;
                 tg.ready();
                 tg.expand();
-                // Можно отправить результат
             }
         }
 
